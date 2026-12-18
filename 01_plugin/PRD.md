@@ -29,7 +29,11 @@ It shows my top 10 YouTube recommendations in one small panel, lets me park any 
 **Version 2** (before starting, define exactly what "average per day" in F7 and "watch" in F9 mean)
 - F6. Sign in with Google and also copy parked videos to a YouTube playlist of my own (for example "FOMO Later"), so I can watch them on my phone or TV.
 - F7. Average time saved per day, and a streak of days with at least one save.
-- F8. Today's saved minutes shown on the toolbar icon.
+- F8. My total time saved over all time, shown as a small badge on the extension's toolbar icon. The round button on the YouTube page does not change, and the panel keeps showing "Saved today".
+  - Under 1 hour it shows whole minutes (for example "45m"). From 1 hour up to 8 hours it shows whole hours ("1h" to "7h").
+  - From 8 hours on it shows days, where every 8 hours saved counts as one day: 8 to 16 hours is "1d", 16 to 24 hours is "2d", and so on ("45d", "120d"). It never switches to months.
+  - It always rounds down: 7h 59m shows "7h" and 15h 59m shows "1d".
+  - With nothing saved the badge is empty. A same-day Remove or Undo lowers the total, so the badge can go down.
 - F9. Honest counting: if I watch a parked video the same day, its minutes come off the counter.
 - F10. The panel also works on a video page, using the sidebar recommendations.
 

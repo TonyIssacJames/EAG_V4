@@ -16,7 +16,7 @@ The "Tech rules" section of PRD.md is binding. On top of it:
 
 ## Manifest (Version 1)
 - `permissions` is `["storage"]` and nothing else. No `host_permissions`: the content script's match on youtube.com is enough.
-- No background script and no toolbar pop-up. The extension's toolbar icon does nothing in Version 1.
+- No background script and no toolbar pop-up. The extension's toolbar icon does nothing in Version 1. (F8 in Version 2 adds a background script; see "Toolbar badge" below.)
 - The content script runs in the main page only (`all_frames` stays off), so it never runs inside players embedded on other sites.
 - One page stylesheet, `src/page.css`, is listed in the manifest. It holds the single rule that hides marked tiles.
 - Videos open through an ordinary link with `target="_blank"` and `rel="noopener"`. No `tabs` permission.
@@ -72,6 +72,15 @@ tests/logic.test.js  Node tests for src/logic.js
 - The extension contacts nothing. No `fetch`, `XMLHttpRequest`, `WebSocket` or `sendBeacon`, and no images, fonts or stylesheets loaded from any site.
 - So the panel shows no thumbnails and uses fonts already on the computer.
 - Opening a video in a new tab when the user clicks is not a request by the extension.
+
+**Toolbar badge (Version 2 only, F8)**
+- The badge is written with `chrome.action.setBadgeText`. Only a background script can do that, so F8 adds one: a service worker, `src/background.js`, listed under `background.service_worker` in the manifest, plus an empty `action` entry. This replaces the Version 1 rule "no background script". No new permission is needed.
+- The background script cannot use `FomoBank` from the content scripts. It loads `src/logic.js` with `importScripts` and reads `chrome.storage.local` itself, read-only. It never writes storage.
+- The total is the sum of `seconds` over every day in `days`. Never keep a separate running total: it would drift from `days`.
+- Turning the total into badge text ("45m", "7h", "12d") is a pure function in `logic.js`, with tests for each boundary: under an hour, exactly 1 hour, just under and exactly 8 hours, 16 hours, and a large number of days.
+- Update the badge when the service worker starts, on `chrome.runtime.onInstalled` and `onStartup`, and on `chrome.storage.onChanged`. A service worker is stopped when idle, so never rely on a variable or timer kept in it.
+- An empty total sets the badge text to an empty string, which hides the badge.
+- The toolbar icon still opens no pop-up.
 
 **YouTube Data API (Version 2 only)**
 - Confirm every detail below against Google's current documentation before building Version 2.

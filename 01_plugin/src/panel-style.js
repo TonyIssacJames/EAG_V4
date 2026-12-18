@@ -10,7 +10,8 @@
   display: block;
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  /* panel.js sets --fomo-bottom while YouTube's mini player is showing. */
+  bottom: var(--fomo-bottom, 24px);
   z-index: 2000;
   pointer-events: none;
 }
@@ -55,7 +56,11 @@
   box-sizing: border-box;
   width: 400px;
   max-width: calc(100vw - 48px);
-  max-height: min(70vh, 640px);
+  /* Never taller than the room between the button and YouTube's top bars:
+     176px is the button (48), the gap above it (8) and the two bars (120).
+     Without this the counter and tabs go off the top of the screen when the
+     button is lifted above the mini player. */
+  max-height: min(70vh, 640px, max(200px, calc(100vh - var(--fomo-bottom, 24px) - 176px)));
   display: flex;
   flex-direction: column;
   overflow: hidden;

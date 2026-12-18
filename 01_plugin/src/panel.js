@@ -435,8 +435,15 @@
   // so the button is lifted above it while it is showing. 0 puts it back.
   function setLift(pixels) {
     if (host === null) return;
+    // Set as a custom property, not as `bottom` itself, so the panel's
+    // styles can also use it to limit the panel's height.
     const bottom = pixels > 0 ? `${pixels + MINI_PLAYER_GAP_PX}px` : '';
-    if (host.style.bottom !== bottom) host.style.bottom = bottom;
+    if (host.style.getPropertyValue('--fomo-bottom') === bottom) return;
+    if (bottom === '') {
+      host.style.removeProperty('--fomo-bottom');
+    } else {
+      host.style.setProperty('--fomo-bottom', bottom);
+    }
   }
 
   FomoBank.panel = { mount, setVisible, setLift, setSaved, setLater };

@@ -43,6 +43,10 @@ It shows my top 10 YouTube recommendations in one small panel, lets me park any 
   - Pressing Open on a later day changes nothing. Opening the video any other way, such as from search, is not noticed.
   - This replaced the Version 1 rule that Open never changes the counter. F5 and test 7 are reworded to match.
 - F10. The panel also works on a video page, using the sidebar recommendations.
+  - The round button shows on a video page in the same bottom-right corner. Its panel lists the first 10 videos from the recommendations beside the player, with the same skipping rules as F1.
+  - The counter, the average and streak line and the Later tab are the same as on the home page.
+  - Videos in the Later list are hidden in the sidebar too, and come back when they leave the list.
+  - The button is hidden while a video is fullscreen.
 
 **Version 3**
 - F11. History view with charts by week and by month.
@@ -104,7 +108,7 @@ Results of the "Done when" tests:
 Issues found after acceptance:
 - While YouTube's mini player was showing, the button moved above it as intended, but the top of the panel (the counter and the two tabs) was cut off the screen. Fixed in 1.0.1 and confirmed by hand in Brave on 19 December 2026.
 
-**Version 2 is in progress.** The extension is at version 1.3.0.
+**Version 2 is in progress.** The extension is at version 1.4.0.
 
 | Feature | State | How it was checked |
 |---------|-------|--------------------|
@@ -112,7 +116,7 @@ Issues found after acceptance:
 | F7 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
 | F8 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
 | F9 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
-| F10 | Not started | |
+| F10 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
 
 Notes:
 - Test 7 above was passed under its Version 1 wording, before F9 changed what Open does. The new Open rule was checked by hand as part of F9.

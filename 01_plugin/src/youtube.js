@@ -39,24 +39,35 @@
     };
   }
 
-  // The videos for the panel (F1), in page order. `later` is the Later list,
-  // keyed by video id; videos in it are left out.
-  function readVideos(later) {
-    const home = document.querySelector(selectors.homePage);
-    if (!home) {
-      warnNothingFound(selectors.homePage);
+  // Where the recommended videos are on each kind of page: the home page's
+  // grid, or the sidebar of a video page (F10). The inside of a tile is the
+  // same on both.
+  const AREAS = {
+    home: { area: selectors.homePage, tile: selectors.tile },
+    watch: { area: `${selectors.watchPage} ${selectors.sidebar}`, tile: selectors.sidebarTile },
+  };
+
+  // The videos for the panel (F1, F10), in page order. `later` is the Later
+  // list, keyed by video id; videos in it are left out. `kind` is 'home' or
+  // 'watch'.
+  function readVideos(later, kind) {
+    const where = AREAS[kind];
+    if (!where) return [];
+    const area = document.querySelector(where.area);
+    if (!area) {
+      warnNothingFound(where.area);
       return [];
     }
-    const tiles = Array.from(home.querySelectorAll(selectors.tile));
+    const tiles = Array.from(area.querySelectorAll(where.tile));
     if (tiles.length === 0) {
-      warnNothingFound(selectors.tile);
+      warnNothingFound(where.tile);
       return [];
     }
     const videos = logic.pickList(tiles.map(readTile), later);
     if (videos.length === 0) {
       // Tiles exist but none could be used: say which part could not be read.
       for (const name of ['videoLink', 'title', 'lengthBadge']) {
-        if (!home.querySelector(`${selectors.tile} ${selectors[name]}`)) {
+        if (!area.querySelector(`${where.tile} ${selectors[name]}`)) {
           warnNothingFound(selectors[name]);
         }
       }
@@ -70,9 +81,15 @@
   // tile (F3, F5). Each tile is decided again on every call, because YouTube
   // reuses tiles for different videos: a mark set earlier may be wrong now.
   function markParkedTiles(later) {
-    const home = document.querySelector(selectors.homePage);
-    if (!home) return;
-    for (const tile of home.querySelectorAll(selectors.tile)) {
+    // Both areas every time: a page left earlier stays in the document, and
+    // is shown again without being rebuilt.
+    for (const where of Object.values(AREAS)) markTilesIn(where, later);
+  }
+
+  function markTilesIn(where, later) {
+    const area = document.querySelector(where.area);
+    if (!area) return;
+    for (const tile of area.querySelectorAll(where.tile)) {
       const link = tile.querySelector(selectors.videoLink);
       const id = link ? logic.videoIdFromLink(link.getAttribute('href')) : null;
       const shouldHide = logic.isParked(later, id);

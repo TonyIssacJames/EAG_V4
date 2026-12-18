@@ -84,6 +84,13 @@ tests/logic.test.js  Node tests for src/logic.js
 - A same-day Open does to `days` exactly what a same-day Remove does. Use the one rule for both; do not write a second copy.
 - This replaced the Version 1 counting rule that Open changes nothing in `days`. That still holds for an Open on a later day.
 
+**Video page (Version 2 only, F10)**
+- A video page is the address path `/watch`. `logic.js` decides the kind of page ('home', 'watch' or neither) from the path; the "check the page" function shows the button on both kinds.
+- The sidebar has its own area and tile selectors in `selectors.js`. The inside of a tile (link, title, length, channel, views, age) is the same as on the home page, so those selectors and `readTile` are shared. Do not copy them.
+- Every check marks parked tiles in both areas, home grid and sidebar, because a page left earlier stays in the document and is shown again without being rebuilt.
+- Fullscreen is read from `document.fullscreenElement`, not from a YouTube attribute, and `fullscreenchange` triggers a page check.
+- The sidebar selectors were read from a video page already open in this app's browser pane. Claude does not open a video on the user's account without asking, because that adds it to their watch history.
+
 **Toolbar badge (Version 2 only, F8)**
 - The badge is written with `chrome.action.setBadgeText`. Only a background script can do that, so F8 adds one: a service worker, `src/background.js`, listed under `background.service_worker` in the manifest, plus an empty `action` entry. This replaces the Version 1 rule "no background script". No new permission is needed.
 - The background script cannot use `FomoBank` from the content scripts. It loads `src/logic.js` with `importScripts` and reads `chrome.storage.local` itself, read-only. It never writes storage.

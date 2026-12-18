@@ -8,6 +8,14 @@
   const LENGTH = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/;
 
   // The button shows only on YouTube's home page (F1).
+  // Which kind of page an address path is: 'home', 'watch' (a video page,
+  // F10) or null for every page the extension leaves alone.
+  function pageKind(pathname) {
+    if (pathname === '/') return 'home';
+    if (pathname === '/watch') return 'watch';
+    return null;
+  }
+
   function isHomePath(pathname) {
     return pathname === '/';
   }
@@ -345,6 +353,7 @@
 
   const api = {
     LIST_SIZE,
+    pageKind,
     totalSeconds,
     badgeText,
     averageSeconds,

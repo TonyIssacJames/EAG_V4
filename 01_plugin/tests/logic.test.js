@@ -549,3 +549,12 @@ test('statsLine reads as one line and is empty before the first save', () => {
   assert.equal(logic.statsLine(days, at(2026, 12, 19)), 'Average 34m a day \u00B7 2-day streak');
   assert.equal(logic.statsLine({ '2026-12-10': day(6000) }, at(2026, 12, 19)), 'Average 10m a day \u00B7 0-day streak');
 });
+
+test('pageKind tells the home page and a video page from everything else', () => {
+  assert.equal(logic.pageKind('/'), 'home');
+  assert.equal(logic.pageKind('/watch'), 'watch');
+  assert.equal(logic.pageKind('/feed/subscriptions'), null);
+  assert.equal(logic.pageKind('/results'), null);
+  assert.equal(logic.pageKind('/shorts/abc'), null);
+  assert.equal(logic.pageKind('/watch/extra'), null);
+});

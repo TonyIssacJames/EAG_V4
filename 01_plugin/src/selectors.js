@@ -1,6 +1,7 @@
 // Every YouTube selector and page event name, and nothing else. YouTube
 // changes its page often, so this is the one file to fix when it does.
-// Checked against the live home page on 18 December 2026.
+// The home page was checked live on 18 December 2026, and the video page's
+// sidebar on 19 December 2026.
 (function () {
   'use strict';
 
@@ -15,7 +16,15 @@
     // One video box on the home page: the outermost element of a tile.
     tile: 'ytd-rich-item-renderer',
 
-    // Inside a tile.
+    // The video page (F10). It stays in the document, hidden, after leaving
+    // it, so the sidebar is looked up inside it and only on a video page.
+    watchPage: 'ytd-watch-flexy',
+    // The list of recommended videos beside (or below) the player.
+    sidebar: 'ytd-watch-next-secondary-results-renderer',
+    // One video box in that list: the outermost element of a sidebar tile.
+    sidebarTile: 'yt-lockup-view-model',
+
+    // Inside a tile, on the home page and in the sidebar alike.
     videoLink: 'a.ytLockupViewModelContentImage',
     title: 'a.ytLockupMetadataViewModelTitle',
     lengthBadge: 'yt-thumbnail-badge-view-model .ytBadgeShapeText',

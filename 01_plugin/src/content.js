@@ -58,10 +58,16 @@
     new MutationObserver(scheduleCheck).observe(player, { attributes: true });
   }
 
+  function pageKind() {
+    return logic.pageKind(location.pathname);
+  }
+
   function checkPage() {
-    const onHome = logic.isHomePath(location.pathname);
-    panel.setVisible(onHome);
-    if (!onHome) return;
+    const kind = pageKind();
+    // Never over a fullscreen video (F10).
+    const fullscreen = document.fullscreenElement !== null;
+    panel.setVisible(kind !== null && !fullscreen);
+    if (kind === null) return;
     youtube.markParkedTiles(later);
     watchMiniPlayer();
     panel.setLift(youtube.miniPlayerHeight());
@@ -105,7 +111,7 @@
 
   const start = guard('Start-up', () => {
     panel.mount({
-      loadVideos: () => youtube.readVideos(later),
+      loadVideos: () => youtube.readVideos(later, pageKind()),
       savedToday,
       statsLine,
       park: (video) => save((now) => storage.park(video, now)),
@@ -123,6 +129,8 @@
     // event is the quick signal; the observer is the fallback, because that
     // event's name may change.
     document.addEventListener(selectors.navigationEvent, scheduleCheck);
+    // Going in or out of fullscreen changes no elements, so it is watched too.
+    document.addEventListener('fullscreenchange', scheduleCheck);
     new MutationObserver(scheduleCheck).observe(document.documentElement, {
       childList: true,
       subtree: true,

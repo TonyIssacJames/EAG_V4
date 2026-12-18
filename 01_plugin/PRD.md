@@ -73,3 +73,22 @@ Small, calm and quick. A dark panel about 400px wide; always dark in Version 1, 
 6. With the computer date moved to tomorrow and the YouTube page reloaded, "Saved today" shows 0 and the Later list is unchanged. (Set the date back afterwards.)
 7. Removing a video from the Later tab on the day it was parked takes it off the list and lowers "Saved today" by its length, and it stays off after a reload. Opening a video from the Later tab plays it in a new tab and takes it off the list without changing the counter; parking that same video again the same day does not raise the counter.
 8. The manifest asks only for youtube.com and storage, and the code makes no network requests.
+
+## Status
+**Version 1 (F1 to F5) is done.** Accepted on 19 December 2026 as extension version 1.0.0. Versions 2 and 3 are not started.
+
+Results of the "Done when" tests:
+
+| Test | Result | How it was checked |
+|------|--------|--------------------|
+| 1 | Passed | By hand in Brave |
+| 2 | Passed | By hand in Brave |
+| 3 | Passed | By hand in Brave |
+| 4 | Passed | By hand in Brave |
+| 5 | Passed | By hand in Brave |
+| 6 | Not run by hand | Accepted without the hand test. The midnight rule passes the logic tests, and passed a trial run on the live home page with the clock moved a day ahead, outside Brave. |
+| 7 | Passed | By hand in Brave |
+| 8 | Passed | By reading the manifest and searching the code |
+
+Known issue in Version 1:
+- While YouTube's mini player is showing, the button moves above it as intended, but the top of the panel (the counter and the two tabs) is cut off the screen. Not fixed.

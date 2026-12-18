@@ -1,0 +1,5 @@
+/* The one rule that hides a video tile on YouTube's page. youtube.js sets
+   and removes the mark; this file only says what the mark does. */
+[data-fomo-hidden] {
+  display: none !important;
+}

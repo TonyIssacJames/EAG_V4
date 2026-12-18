@@ -1,0 +1,75 @@
+# PRD: FOMO Bank (Brave extension for YouTube)
+
+## Problem
+I open YouTube and watch recommended videos out of fear of missing out, not because I chose to. I have no quick way to say "not now" and no feedback on how much time that choice gives me back.
+
+## Who it's for
+Me: one person who watches a lot of YouTube in Brave on a desktop and wants to watch on purpose, not by reflex.
+
+## What it does
+It shows my top 10 YouTube recommendations in one small panel, lets me park any of them for later with one click so they stop showing, and counts the minutes I chose not to watch today.
+
+## Features
+
+**Version 1 (smallest useful thing)**
+- F1. A small round button fixed in the bottom-right corner of the YouTube home page. Hovering over it or clicking it opens a panel listing the first 10 recommended videos.
+  - The button shows only on the home page, including when I come back to it without a page reload.
+  - The panel closes about half a second after the pointer leaves both the button and the panel, however it was opened. Pressing Esc also closes it.
+  - The list is read fresh from the page each time the panel opens, in page order (left to right, top to bottom).
+  - It skips Shorts, ads, live streams, playlists and mixes, videos with no length shown, and videos already parked.
+  - If fewer than 10 are found it shows those. If none are found it says "No recommendations found on this page".
+- F2. Each row shows title, channel, length, view count and age, as YouTube shows them (e.g. "1.2M views", "3 days ago").
+- F3. Each row has a "Later" button. It moves the video into a Later list kept inside the extension. The row greys out and says "Parked" with an Undo link; the list does not refill until the panel is next opened. While a video is in the Later list, the extension hides it on the YouTube home page and leaves it out of the panel, even if YouTube recommends it again.
+- F4. A counter at the top of the panel, "Saved today: 1h 24m", which goes up by the video's length each time I press "Later". "Today" starts at midnight on my computer's clock. Lengths are added up in seconds and the total is shown rounded down to whole minutes. A video adds to a day's total at most once, even if I park it again that day after opening it.
+- F5. A Later tab in the panel, newest first. Each row shows title, channel, length and the date I parked it, with Open and Remove buttons.
+  - Opening plays it in a new tab and takes it off the list. The counter does not change.
+  - Removing a video (or pressing Undo) on the day it was parked takes its length back off "Saved today". Removing it on a later day leaves earlier days' totals as they were.
+  - Once a video is off the list it is no longer hidden.
+
+**Version 2** (before starting, define exactly what "average per day" in F7 and "watch" in F9 mean)
+- F6. Sign in with Google and also copy parked videos to a YouTube playlist of my own (for example "FOMO Later"), so I can watch them on my phone or TV.
+- F7. Average time saved per day, and a streak of days with at least one save.
+- F8. Today's saved minutes shown on the toolbar icon.
+- F9. Honest counting: if I watch a parked video the same day, its minutes come off the counter.
+- F10. The panel also works on a video page, using the sidebar recommendations.
+
+**Version 3**
+- F11. History view with charts by week and by month.
+- F12. Exact release date and like count for each video, from the YouTube API.
+- F13. Export my history as a CSV file.
+
+## Data
+- Per video: id, title, channel, length in seconds, views (as the text YouTube shows), age text, date and time parked (my computer's clock).
+- Per day: total seconds saved, number of videos parked, and which videos were counted.
+- Everything is stored in the browser on my computer. Version 1 sends nothing anywhere.
+
+## Look and feel
+Small, calm and quick. A dark panel about 400px wide; always dark in Version 1, even when YouTube is in light mode. One big number (time saved today) at the top, then the list. No pop-ups, sounds or nagging. A small "+12 min" animation when I park a video.
+
+## Tech rules
+- Brave extension, Manifest V3 (the same extension format Chrome uses).
+- Plain HTML, CSS and JavaScript. No frameworks and no build step.
+- Permission for youtube.com only, plus storage.
+- Version 1 reads the videos from the YouTube page itself, because YouTube's API does not offer personal recommendations. All page selectors live in one file, since YouTube changes its page often.
+- On the YouTube page the extension only reads and hides. It never clicks YouTube's own buttons and never tells YouTube that a video was watched or is not wanted.
+- Version 2 uses the YouTube Data API with Google sign-in, only for playlists.
+- Loads from a folder through brave://extensions (Developer mode).
+
+## Out of scope
+- Phones, the YouTube app and other video sites. Parked videos are hidden only in this Brave profile.
+- Blocking YouTube or setting time limits.
+- YouTube's own "Watch Later" list (the API does not allow it).
+- Marking a video as watched, or pressing "Not interested" for me.
+- Shorts, live streams and ads in the list.
+- A toolbar pop-up. The extension's toolbar icon does nothing in Version 1.
+- Accounts, syncing between computers, publishing to the web store.
+
+## Done when
+1. The extension loads in Brave from the folder: its card in brave://extensions shows no Errors button, and the console on the YouTube home page shows no errors from the extension.
+2. On the YouTube home page, within 1 second of hovering over the button, the panel shows the first 10 regular videos in page order, skipping Shorts, ads and live streams, each with title, channel, length, views and age.
+3. After parking two videos, "Saved today" equals their two lengths added together, rounded down to whole minutes (for example 12:34 and 10:40 show 23m). Both appear in the Later tab and both disappear from the home page straight away.
+4. A parked row says "Parked" and cannot be parked again. After reloading the page the same video is not offered and the counter is unchanged.
+5. After closing and reopening Brave, the counter and the Later list show the same values, and no parked video shows on the home page or in the panel.
+6. With the computer date moved to tomorrow and the YouTube page reloaded, "Saved today" shows 0 and the Later list is unchanged. (Set the date back afterwards.)
+7. Removing a video from the Later tab on the day it was parked takes it off the list and lowers "Saved today" by its length, and it stays off after a reload. Opening a video from the Later tab plays it in a new tab and takes it off the list without changing the counter; parking that same video again the same day does not raise the counter.
+8. The manifest asks only for youtube.com and storage, and the code makes no network requests.

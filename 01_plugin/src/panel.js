@@ -42,6 +42,8 @@
   // event handlers so an error never reaches YouTube's page.
   let loadVideos = () => [];
   let savedToday = () => 0;
+  let statsLine = () => '';
+  let stats = null;
   let parkVideo = null;
   let unparkVideo = null;
   let openVideo = null;
@@ -91,6 +93,14 @@
 
   function clearAdded() {
     for (const note of counterFigure.querySelectorAll('.fomo-added')) note.remove();
+  }
+
+  // The line under the counter with the average and the streak (F7). It is
+  // hidden before the first save, when there is nothing to say.
+  function setStats(text) {
+    if (stats === null) return;
+    if (stats.textContent !== text) stats.textContent = text;
+    if (stats.hidden !== (text === '')) stats.hidden = text === '';
   }
 
   // The small "+12 min" that rises beside the counter when a video is
@@ -210,7 +220,7 @@
     text.append(element('div', 'fomo-title', entry.title), detailsLine(logic.laterDetails(entry)));
 
     // An ordinary link, so the browser opens the new tab itself. Opening
-    // also takes the video off the list; the counter does not change.
+    // also takes the video off the list, and counts as watching it (F9).
     const openLink = element('a', 'fomo-open', 'Open');
     openLink.href = logic.watchPath(entry.id);
     openLink.target = '_blank';
@@ -309,6 +319,7 @@
     clearNotice();
     clearAdded();
     setSaved(savedToday());
+    setStats(statsLine());
     renderRecommended();
     showTab('recommended');
     panel.hidden = false;
@@ -357,6 +368,9 @@
     counterValue = element('span', 'fomo-counter-value', '0m');
     counterFigure.append(counterValue);
     counter.append(counterFigure);
+    stats = element('div', 'fomo-stats');
+    stats.hidden = true;
+    counter.append(stats);
 
     const tabs = element('div', 'fomo-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -415,6 +429,7 @@
     if (leftover) leftover.remove();
     loadVideos = options.loadVideos;
     savedToday = options.savedToday;
+    statsLine = options.statsLine;
     parkVideo = options.park;
     unparkVideo = options.unpark;
     openVideo = options.open;
@@ -446,5 +461,5 @@
     }
   }
 
-  FomoBank.panel = { mount, setVisible, setLift, setSaved, setLater };
+  FomoBank.panel = { mount, setVisible, setLift, setSaved, setStats, setLater };
 })();

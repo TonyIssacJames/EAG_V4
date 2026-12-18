@@ -19,6 +19,10 @@
 
   // "Today" is worked out from the clock every time this is asked, never
   // kept from page load, so the counter starts again at midnight (F4).
+  function statsLine() {
+    return logic.statsLine(days, Date.now());
+  }
+
   function savedToday() {
     return logic.savedSeconds(days, Date.now());
   }
@@ -79,6 +83,7 @@
     later = state.later;
     days = state.days;
     panel.setSaved(savedToday());
+    panel.setStats(statsLine());
     panel.setLater(later);
     checkPage();
   }
@@ -102,9 +107,10 @@
     panel.mount({
       loadVideos: () => youtube.readVideos(later),
       savedToday,
+      statsLine,
       park: (video) => save((now) => storage.park(video, now)),
       unpark: (id) => save((now) => storage.unpark(id, now)),
-      open: (id) => save(() => storage.open(id)),
+      open: (id) => save((now) => storage.open(id, now)),
       guard,
     });
     checkPage();

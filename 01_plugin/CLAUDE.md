@@ -45,7 +45,7 @@ tests/logic.test.js  Node tests for src/logic.js
 - Counting rules (F4, F5):
   - Parking looks the video id up in today's `videos` table. If it is already there, the day's totals do not change. If not, add it and raise `seconds` and `count`.
   - "Same day" means the local date of `parkedAt` equals today's local date. A same-day Remove or Undo takes the id out of that day's `videos` table and lowers `seconds` and `count`. Neither ever goes below zero.
-  - Opening a video from the Later tab changes nothing in `days`.
+  - Opening a video from the Later tab follows the same rule as Remove (F9): on the day it was parked it comes off that day's totals, and on a later day `days` does not change.
   - Always look videos up by id, never by title: titles repeat, and channels change them.
 - Build the date key from the local year, month and day. Never use `toISOString()` for it, because that gives the UTC date and breaks "today" (F4).
 - Functions that depend on the time take `now` as an argument, so tests can pass any date. Work out today's key each time the panel opens and on every save; never keep the one from page load.
@@ -72,6 +72,17 @@ tests/logic.test.js  Node tests for src/logic.js
 - The extension contacts nothing. No `fetch`, `XMLHttpRequest`, `WebSocket` or `sendBeacon`, and no images, fonts or stylesheets loaded from any site.
 - So the panel shows no thumbnails and uses fonts already on the computer.
 - Opening a video in a new tab when the user clicks is not a request by the extension.
+
+**Average and streak (Version 2 only, F7)**
+- Both are worked out from `days` each time they are shown, by pure functions in `logic.js` that take `now`. Nothing new is stored.
+- A day "has a save" when its `videos` table is not empty.
+- Count calendar days from local year, month and day, never by dividing milliseconds by 24 hours alone: a day is 23 or 25 hours long when the clocks change.
+- If the first saved day is after today (the computer's date was moved back), treat the number of days as 1. Never divide by zero or a negative number.
+- Tests cover: one day, a gap of empty days, a month boundary, a streak that ends yesterday, a streak broken by an empty day, and no saves at all.
+
+**Honest counting (Version 2 only, F9)**
+- A same-day Open does to `days` exactly what a same-day Remove does. Use the one rule for both; do not write a second copy.
+- This replaced the Version 1 counting rule that Open changes nothing in `days`. That still holds for an Open on a later day.
 
 **Toolbar badge (Version 2 only, F8)**
 - The badge is written with `chrome.action.setBadgeText`. Only a background script can do that, so F8 adds one: a service worker, `src/background.js`, listed under `background.service_worker` in the manifest, plus an empty `action` entry. This replaces the Version 1 rule "no background script". No new permission is needed.

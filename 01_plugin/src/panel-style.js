@@ -123,6 +123,16 @@
   }
 }
 
+.fomo-stats {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #aaaaaa;
+}
+
+.fomo-stats[hidden] {
+  display: none;
+}
+
 .fomo-tabs {
   flex: 0 0 auto;
   display: flex;

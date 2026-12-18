@@ -338,22 +338,41 @@ test('a parked video is left out of the next list', () => {
   assert.deepEqual(picked.map((item) => item.id), [ID_B]);
 });
 
-test('opening a parked video takes it off the list and leaves the counter alone', () => {
+test('opening a video the day it was parked takes its length off the counter', () => {
+  let state = logic.park(emptyState(), video(ID_A), NOW);
+  state = logic.park(state, video(ID_B, '10:00'), NOW + 1000);
+  const after = logic.open(state, ID_A, NOW + 5000);
+  assert.equal(logic.isParked(after.later, ID_A), false);
+  assert.equal(logic.isParked(after.later, ID_B), true);
+  assert.equal(logic.savedSeconds(after.days, NOW), 600);
+  assert.equal(logic.totalSeconds(after.days), 600);
+  assert.equal(after.days[TODAY].count, 1);
+});
+
+test('opening a video on a later day leaves every total alone', () => {
   const state = logic.park(emptyState(), video(ID_A), NOW);
-  const after = logic.open(state, ID_A);
+  const tomorrow = NOW + 24 * 60 * 60 * 1000;
+  const after = logic.open(state, ID_A, tomorrow);
   assert.equal(logic.isParked(after.later, ID_A), false);
   assert.equal(after.days, state.days);
   assert.equal(logic.savedSeconds(after.days, NOW), 754);
+  assert.equal(logic.savedSeconds(after.days, tomorrow), 0);
+});
+
+test('open and remove do exactly the same thing', () => {
+  const state = logic.park(emptyState(), video(ID_A), NOW);
+  assert.deepEqual(logic.open(state, ID_A, NOW), logic.unpark(state, ID_A, NOW));
 });
 
 test('opening a video that is not in the list changes nothing', () => {
   const state = logic.park(emptyState(), video(ID_A), NOW);
-  assert.equal(logic.open(state, ID_B), state);
+  assert.equal(logic.open(state, ID_B, NOW), state);
 });
 
-test('parking an opened video again the same day does not raise the counter', () => {
+test('parking an opened video again the same day puts its length back once', () => {
   let state = logic.park(emptyState(), video(ID_A), NOW);
-  state = logic.open(state, ID_A);
+  state = logic.open(state, ID_A, NOW + 1000);
+  assert.equal(logic.savedSeconds(state.days, NOW), 0);
   state = logic.park(state, video(ID_A), NOW + 60000);
   assert.equal(logic.isParked(state.later, ID_A), true);
   assert.equal(logic.savedSeconds(state.days, NOW), 754);
@@ -414,4 +433,119 @@ test('pickList carries the fields a row needs', () => {
     viewsText: '1.2M views',
     ageText: '3 days ago',
   });
+});
+
+test('badgeText is empty when nothing or under a minute is saved', () => {
+  assert.equal(logic.badgeText(0), '');
+  assert.equal(logic.badgeText(59), '');
+  assert.equal(logic.badgeText(undefined), '');
+  assert.equal(logic.badgeText(-5), '');
+});
+
+test('badgeText shows minutes under an hour', () => {
+  assert.equal(logic.badgeText(60), '1m');
+  assert.equal(logic.badgeText(45 * 60), '45m');
+  assert.equal(logic.badgeText(3599), '59m');
+});
+
+test('badgeText shows whole hours from 1 hour up to 8 hours', () => {
+  assert.equal(logic.badgeText(3600), '1h');
+  assert.equal(logic.badgeText(2 * 3600 + 3599), '2h');
+  assert.equal(logic.badgeText(8 * 3600 - 1), '7h');
+});
+
+test('badgeText shows days of 8 hours each and rounds down', () => {
+  assert.equal(logic.badgeText(8 * 3600), '1d');
+  assert.equal(logic.badgeText(16 * 3600 - 1), '1d');
+  assert.equal(logic.badgeText(16 * 3600), '2d');
+  assert.equal(logic.badgeText(24 * 3600), '3d');
+});
+
+test('badgeText never switches to months', () => {
+  assert.equal(logic.badgeText(20 * 8 * 3600), '20d');
+  assert.equal(logic.badgeText(45 * 8 * 3600 + 100), '45d');
+  assert.equal(logic.badgeText(120 * 8 * 3600), '120d');
+});
+
+test('totalSeconds adds up every day', () => {
+  const days = {
+    '2026-12-17': { seconds: 600, count: 1, videos: { aaaaaaaaaaa: 600 } },
+    '2026-12-18': { seconds: 900, count: 2, videos: { bbbbbbbbbbb: 400, ccccccccccc: 500 } },
+  };
+  assert.equal(logic.totalSeconds(days), 1500);
+});
+
+test('totalSeconds is 0 for empty or damaged data', () => {
+  assert.equal(logic.totalSeconds({}), 0);
+  assert.equal(logic.totalSeconds(undefined), 0);
+  assert.equal(logic.totalSeconds({ '2026-12-18': 'oops', '2026-12-19': { videos: { x: -4 } } }), 0);
+});
+
+test('the total goes up on parking and back down on a same-day undo', () => {
+  let state = logic.park(logic.normalizeState({}), { id: 'aaaaaaaaaaa', title: 'A', channel: 'C', seconds: 754 }, Date.now());
+  assert.equal(logic.totalSeconds(state.days), 754);
+  state = logic.unpark(state, 'aaaaaaaaaaa', Date.now());
+  assert.equal(logic.totalSeconds(state.days), 0);
+});
+
+// F7: average per calendar day and the streak.
+const at = (y, m, d) => new Date(y, m - 1, d, 15).getTime();
+const day = (seconds) => ({ seconds, count: 1, videos: { aaaaaaaaaaa: seconds } });
+
+test('average on the first day is that day\'s total', () => {
+  assert.equal(logic.averageSeconds({ '2026-12-19': day(1200) }, at(2026, 12, 19)), 1200);
+});
+
+test('average counts empty days since the first save', () => {
+  const days = { '2026-12-10': day(3000), '2026-12-19': day(3000) };
+  // 10 calendar days, 10 to 19 December inclusive.
+  assert.equal(logic.averageSeconds(days, at(2026, 12, 19)), 600);
+  // Two more days with nothing saved lower it.
+  assert.equal(logic.averageSeconds(days, at(2026, 12, 21)), 500);
+});
+
+test('average counts days across a month and year boundary', () => {
+  const days = { '2026-12-30': day(4000) };
+  // 30, 31 December, 1, 2 January.
+  assert.equal(logic.averageSeconds(days, at(2027, 1, 2)), 1000);
+});
+
+test('average is 0 before the first save and ignores emptied days', () => {
+  assert.equal(logic.averageSeconds({}, at(2026, 12, 19)), 0);
+  assert.equal(logic.averageSeconds(undefined, at(2026, 12, 19)), 0);
+  const days = { '2026-12-01': { seconds: 0, count: 0, videos: {} }, '2026-12-19': day(600) };
+  assert.equal(logic.averageSeconds(days, at(2026, 12, 19)), 600);
+});
+
+test('average never divides by zero when the date was moved back', () => {
+  assert.equal(logic.averageSeconds({ '2026-12-25': day(900) }, at(2026, 12, 19)), 900);
+});
+
+test('streak counts days in a row ending today', () => {
+  const days = { '2026-12-17': day(60), '2026-12-18': day(60), '2026-12-19': day(60) };
+  assert.equal(logic.streakDays(days, at(2026, 12, 19)), 3);
+});
+
+test('streak that ran through yesterday still shows today', () => {
+  const days = { '2026-12-17': day(60), '2026-12-18': day(60) };
+  assert.equal(logic.streakDays(days, at(2026, 12, 19)), 2);
+});
+
+test('streak is broken by an empty day', () => {
+  const days = { '2026-12-15': day(60), '2026-12-16': day(60), '2026-12-18': day(60), '2026-12-19': day(60) };
+  assert.equal(logic.streakDays(days, at(2026, 12, 19)), 2);
+  assert.equal(logic.streakDays({ '2026-12-17': day(60) }, at(2026, 12, 19)), 0);
+  assert.equal(logic.streakDays({}, at(2026, 12, 19)), 0);
+});
+
+test('streak crosses a month boundary', () => {
+  const days = { '2026-11-29': day(60), '2026-11-30': day(60), '2026-12-01': day(60) };
+  assert.equal(logic.streakDays(days, at(2026, 12, 1)), 3);
+});
+
+test('statsLine reads as one line and is empty before the first save', () => {
+  assert.equal(logic.statsLine({}, at(2026, 12, 19)), '');
+  const days = { '2026-12-18': day(2400), '2026-12-19': day(1680) };
+  assert.equal(logic.statsLine(days, at(2026, 12, 19)), 'Average 34m a day \u00B7 2-day streak');
+  assert.equal(logic.statsLine({ '2026-12-10': day(6000) }, at(2026, 12, 19)), 'Average 10m a day \u00B7 0-day streak');
 });

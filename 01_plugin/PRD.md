@@ -22,19 +22,26 @@ It shows my top 10 YouTube recommendations in one small panel, lets me park any 
 - F3. Each row has a "Later" button. It moves the video into a Later list kept inside the extension. The row greys out and says "Parked" with an Undo link; the list does not refill until the panel is next opened. While a video is in the Later list, the extension hides it on the YouTube home page and leaves it out of the panel, even if YouTube recommends it again.
 - F4. A counter at the top of the panel, "Saved today: 1h 24m", which goes up by the video's length each time I press "Later". "Today" starts at midnight on my computer's clock. Lengths are added up in seconds and the total is shown rounded down to whole minutes. A video adds to a day's total at most once, even if I park it again that day after opening it.
 - F5. A Later tab in the panel, newest first. Each row shows title, channel, length and the date I parked it, with Open and Remove buttons.
-  - Opening plays it in a new tab and takes it off the list. The counter does not change.
+  - Opening plays it in a new tab and takes it off the list. From Version 2 (F9), opening it on the day it was parked also takes its length back off "Saved today"; on a later day the counter does not change.
   - Removing a video (or pressing Undo) on the day it was parked takes its length back off "Saved today". Removing it on a later day leaves earlier days' totals as they were.
   - Once a video is off the list it is no longer hidden.
 
-**Version 2** (before starting, define exactly what "average per day" in F7 and "watch" in F9 mean)
+**Version 2**
 - F6. Sign in with Google and also copy parked videos to a YouTube playlist of my own (for example "FOMO Later"), so I can watch them on my phone or TV.
-- F7. Average time saved per day, and a streak of days with at least one save.
+- F7. Average time saved per day, and a streak of days with at least one save, shown as one small line under "Saved today" in the panel (for example "Average 34m a day · 5-day streak").
+  - The average is my total time saved over all time, divided by the number of calendar days from my first save up to and including today. Days with nothing saved count as days. It is shown rounded down to whole minutes.
+  - "First save" means the earliest day that still has a counted video.
+  - The streak is the number of days in a row with at least one save, ending today. If I have not saved anything yet today, a streak that ran through yesterday still shows.
+  - Before my first save the line is not shown.
 - F8. My total time saved over all time, shown as a small badge on the extension's toolbar icon. The round button on the YouTube page does not change, and the panel keeps showing "Saved today".
   - Under 1 hour it shows whole minutes (for example "45m"). From 1 hour up to 8 hours it shows whole hours ("1h" to "7h").
   - From 8 hours on it shows days, where every 8 hours saved counts as one day: 8 to 16 hours is "1d", 16 to 24 hours is "2d", and so on ("45d", "120d"). It never switches to months.
   - It always rounds down: 7h 59m shows "7h" and 15h 59m shows "1d".
   - With nothing saved the badge is empty. A same-day Remove or Undo lowers the total, so the badge can go down.
 - F9. Honest counting: if I watch a parked video the same day, its minutes come off the counter.
+  - "Watch" means pressing Open in the Later tab on the day the video was parked. Its length comes off "Saved today" and off the toolbar badge. Parking it again that day puts the length back, once.
+  - Pressing Open on a later day changes nothing. Opening the video any other way, such as from search, is not noticed.
+  - This replaced the Version 1 rule that Open never changes the counter. F5 and test 7 are reworded to match.
 - F10. The panel also works on a video page, using the sidebar recommendations.
 
 **Version 3**
@@ -75,11 +82,11 @@ Small, calm and quick. A dark panel about 400px wide; always dark in Version 1, 
 4. A parked row says "Parked" and cannot be parked again. After reloading the page the same video is not offered and the counter is unchanged.
 5. After closing and reopening Brave, the counter and the Later list show the same values, and no parked video shows on the home page or in the panel.
 6. With the computer date moved to tomorrow and the YouTube page reloaded, "Saved today" shows 0 and the Later list is unchanged. (Set the date back afterwards.)
-7. Removing a video from the Later tab on the day it was parked takes it off the list and lowers "Saved today" by its length, and it stays off after a reload. Opening a video from the Later tab plays it in a new tab and takes it off the list without changing the counter; parking that same video again the same day does not raise the counter.
+7. Removing a video from the Later tab on the day it was parked takes it off the list and lowers "Saved today" by its length, and it stays off after a reload. Opening a video from the Later tab on the day it was parked plays it in a new tab, takes it off the list and lowers "Saved today" by its length (F9); parking that same video again the same day puts the length back, once.
 8. The manifest asks only for youtube.com and storage, and the code makes no network requests.
 
 ## Status
-**Version 1 (F1 to F5) is done.** Accepted on 19 December 2026 as extension version 1.0.0; the current version is 1.0.1, which fixes the issue below. Versions 2 and 3 are not started.
+**Version 1 (F1 to F5) is done.** Accepted on 19 December 2026 as extension version 1.0.0; version 1.0.1 fixed the issue below. Version 2 is in progress (see the end of this section). Version 3 is not started.
 
 Results of the "Done when" tests:
 
@@ -96,3 +103,17 @@ Results of the "Done when" tests:
 
 Issues found after acceptance:
 - While YouTube's mini player was showing, the button moved above it as intended, but the top of the panel (the counter and the two tabs) was cut off the screen. Fixed in 1.0.1 and confirmed by hand in Brave on 19 December 2026.
+
+**Version 2 is in progress.** The extension is at version 1.3.0.
+
+| Feature | State | How it was checked |
+|---------|-------|--------------------|
+| F6 | Not started | |
+| F7 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
+| F8 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
+| F9 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
+| F10 | Not started | |
+
+Notes:
+- Test 7 above was passed under its Version 1 wording, before F9 changed what Open does. The new Open rule was checked by hand as part of F9.
+- Version 2 has no "Done when" tests of its own yet.

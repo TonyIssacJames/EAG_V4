@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "FOMO Bank",
-  "version": "1.0.1",
+  "version": "1.3.0",
   "description": "Shows your top YouTube recommendations, lets you park them for later, and counts the time you saved.",
   "permissions": ["storage"],
+  "action": {},
+  "background": {
+    "service_worker": "src/background.js"
+  },
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],

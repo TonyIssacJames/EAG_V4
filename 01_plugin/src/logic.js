@@ -213,15 +213,12 @@
     return { ...state, later, days };
   }
 
-  // Opening a parked video takes it off the Later list and changes nothing
-  // else: the day it was counted on keeps it, so parking it again that day
-  // does not count it twice (F5). Returns the same state object when the
-  // video was not in the list.
-  function open(state, id) {
-    if (!isParked(state.later, id)) return state;
-    const later = { ...state.later };
-    delete later[id];
-    return { ...state, later };
+  // Opening a parked video counts as watching it (F9), so it follows the
+  // same rule as removing it: off the Later list, and on the day it was
+  // parked its length comes back off that day's total. On a later day the
+  // totals are left alone. One rule for both, so they can never differ.
+  function open(state, id, now) {
+    return unpark(state, id, now);
   }
 
   // The Later list as rows for the Later tab, newest first (F5).
@@ -267,8 +264,92 @@
     return `/watch?v=${encodeURIComponent(id)}`;
   }
 
+  // Everything saved over all time, in seconds (F8). Always added up from
+  // the days themselves, so it can never drift from them.
+  function totalSeconds(days) {
+    if (!isRecord(days)) return 0;
+    let total = 0;
+    for (const key of Object.keys(days)) total += dayRecord(videosCounted(days, key)).seconds;
+    return total;
+  }
+
+  function hasSave(days, key) {
+    return Object.keys(videosCounted(days, key)).length > 0;
+  }
+
+  // A date key back into a local date. Noon is used so that an hour lost
+  // or gained when the clocks change can never move it to another day.
+  function dateFromKey(key) {
+    const [year, month, day] = key.split('-').map(Number);
+    return new Date(year, month - 1, day, 12);
+  }
+
+  // The key of the day `steps` days before the day of `key`.
+  function keyBefore(key, steps) {
+    const date = dateFromKey(key);
+    date.setDate(date.getDate() - steps);
+    return dateKey(date.getTime());
+  }
+
+  const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  // The average saved per calendar day since the first save, in seconds
+  // (F7). Days with nothing saved count as days. 0 before the first save.
+  function averageSeconds(days, now) {
+    if (!isRecord(days)) return 0;
+    const saved = Object.keys(days).filter((key) => DATE_KEY.test(key) && hasSave(days, key)).sort();
+    if (saved.length === 0) return 0;
+    const today = dateKey(now);
+    // Rounding absorbs the 23 and 25 hour days of a clock change.
+    const span = Math.round((dateFromKey(today) - dateFromKey(saved[0])) / DAY_MS) + 1;
+    // A first save "after today" means the computer's date was moved back.
+    return Math.floor(totalSeconds(days) / Math.max(1, span));
+  }
+
+  // Days in a row with at least one save, ending today, or ending
+  // yesterday when nothing has been saved yet today (F7).
+  function streakDays(days, now) {
+    let key = dateKey(now);
+    if (!hasSave(days, key)) key = keyBefore(key, 1);
+    let streak = 0;
+    while (hasSave(days, key)) {
+      streak += 1;
+      key = keyBefore(key, 1);
+    }
+    return streak;
+  }
+
+  // The line under the counter: "Average 34m a day · 5-day streak".
+  // Empty before the first save, so the panel shows no line at all.
+  function statsLine(days, now) {
+    const any = isRecord(days) && Object.keys(days).some((key) => DATE_KEY.test(key) && hasSave(days, key));
+    if (!any) return '';
+    return `Average ${formatSaved(averageSeconds(days, now))} a day \u00B7 ${streakDays(days, now)}-day streak`;
+  }
+
+  const BADGE_DAY_HOURS = 8;
+
+  // The text on the toolbar icon (F8): "45m" under an hour, "7h" under
+  // eight hours, then days of eight hours each ("12d"). Always rounds
+  // down. Nothing saved gives '', which hides the badge.
+  function badgeText(seconds) {
+    const total = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+    const minutes = Math.floor(total / 60);
+    if (minutes === 0) return '';
+    const hours = Math.floor(minutes / 60);
+    if (hours === 0) return `${minutes}m`;
+    if (hours < BADGE_DAY_HOURS) return `${hours}h`;
+    return `${Math.floor(hours / BADGE_DAY_HOURS)}d`;
+  }
+
   const api = {
     LIST_SIZE,
+    totalSeconds,
+    badgeText,
+    averageSeconds,
+    streakDays,
+    statsLine,
     open,
     laterList,
     formatLength,

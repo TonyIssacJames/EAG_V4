@@ -47,8 +47,8 @@
     return change((state) => logic.unpark(state, id, now));
   }
 
-  function open(id) {
-    return change((state) => logic.open(state, id));
+  function open(id, now) {
+    return change((state) => logic.open(state, id, now));
   }
 
   // Calls `listener` whenever the saved data changes, in this tab or in

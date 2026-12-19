@@ -13,13 +13,13 @@ It shows my top 10 YouTube recommendations in one small panel, lets me park any 
 
 **Version 1 (smallest useful thing)**
 - F1. A small round button fixed in the bottom-right corner of the YouTube home page. Hovering over it or clicking it opens a panel listing the first 10 recommended videos.
-  - The button shows only on the home page, including when I come back to it without a page reload.
+  - The button shows only on the home page, including when I come back to it without a page reload. (From Version 2 it also shows on a video page: see F10.)
   - The panel closes about half a second after the pointer leaves both the button and the panel, however it was opened. Pressing Esc also closes it.
   - The list is read fresh from the page each time the panel opens, in page order (left to right, top to bottom).
   - It skips Shorts, ads, live streams, playlists and mixes, videos with no length shown, and videos already parked.
   - If fewer than 10 are found it shows those. If none are found it says "No recommendations found on this page".
 - F2. Each row shows title, channel, length, view count and age, as YouTube shows them (e.g. "1.2M views", "3 days ago").
-- F3. Each row has a "Later" button. It moves the video into a Later list kept inside the extension. The row greys out and says "Parked" with an Undo link; the list does not refill until the panel is next opened. While a video is in the Later list, the extension hides it on the YouTube home page and leaves it out of the panel, even if YouTube recommends it again.
+- F3. Each row has a "Later" button. It moves the video into a Later list kept inside the extension. The row greys out and says "Parked" with an Undo link; the list does not refill until the panel is next opened. While a video is in the Later list, the extension hides it on the YouTube home page and leaves it out of the panel, even if YouTube recommends it again. (From Version 2 it is hidden in a video page's sidebar too: see F10.)
 - F4. A counter at the top of the panel, "Saved today: 1h 24m", which goes up by the video's length each time I press "Later". "Today" starts at midnight on my computer's clock. Lengths are added up in seconds and the total is shown rounded down to whole minutes. A video adds to a day's total at most once, even if I park it again that day after opening it.
 - F5. A Later tab in the panel, newest first. Each row shows title, channel, length and the date I parked it, with Open and Remove buttons.
   - Opening plays it in a new tab and takes it off the list. From Version 2 (F9), opening it on the day it was parked also takes its length back off "Saved today"; on a later day the counter does not change.
@@ -76,7 +76,7 @@ Small, calm and quick. A dark panel about 400px wide; always dark in Version 1, 
 - YouTube's own "Watch Later" list (the API does not allow it).
 - Marking a video as watched, or pressing "Not interested" for me.
 - Shorts, live streams and ads in the list.
-- A toolbar pop-up. The extension's toolbar icon does nothing in Version 1.
+- A toolbar pop-up. The extension's toolbar icon does nothing in Version 1. From Version 2 it carries a badge (F8), and clicking it still opens nothing.
 - Accounts, syncing between computers, publishing to the web store.
 
 ## Done when
@@ -112,7 +112,7 @@ Issues found after acceptance:
 
 | Feature | State | How it was checked |
 |---------|-------|--------------------|
-| F6 | Not started | |
+| F6 | Not started | Left for later by choice. It needs a Google Cloud project set up first. |
 | F7 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
 | F8 | Built | Logic tests, and by hand in Brave on 19 December 2026 |
 | F9 | Built | Logic tests, and by hand in Brave on 19 December 2026 |

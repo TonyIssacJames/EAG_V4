@@ -11,7 +11,7 @@ FOMO Bank is a Brave extension for YouTube. **What** to build is in [PRD.md](PRD
 The "Tech rules" section of PRD.md is binding. On top of it:
 - Build only the version the user asked for. Version 1 code has no Version 2 or 3 features, no sign-in, no extra permissions and no network requests.
 - No npm packages, no bundler, no TypeScript, no CDN links. Every file is loaded as written.
-- The extension runs as a content script on `https://www.youtube.com/*`. Content scripts cannot be ES modules, so files are listed in load order in `manifest.json` and share one global object, `FomoBank`.
+- The extension runs as a content script on `https://www.youtube.com/*`. Content scripts cannot be ES modules, so files are listed in load order in `manifest.json` and share one global object, `FomoBank`. From Version 2 there is also one background script, for the toolbar badge only (F8).
 - The panel is built inside a Shadow DOM root so YouTube's styles and ours cannot affect each other. The panel's styles are kept as text in `src/panel-style.js` and added inside that root with a `<style>` element, because CSS listed in the manifest reaches only the page, not the panel.
 
 ## Manifest (Version 1)
@@ -20,6 +20,7 @@ The "Tech rules" section of PRD.md is binding. On top of it:
 - The content script runs in the main page only (`all_frames` stays off), so it never runs inside players embedded on other sites.
 - One page stylesheet, `src/page.css`, is listed in the manifest. It holds the single rule that hides marked tiles.
 - Videos open through an ordinary link with `target="_blank"` and `rel="noopener"`. No `tabs` permission.
+- As built so far in Version 2 (F7 to F10): the manifest also has an empty `action` entry and `background.service_worker`. `permissions` is still `["storage"]` only, and there are still no `host_permissions` and no network requests. Only F6 will change that.
 
 ## File layout
 ```
@@ -32,6 +33,7 @@ src/panel-style.js   the panel's styles, as text
 src/panel.js         button and panel
 src/page.css         the one rule that hides marked tiles
 src/content.js       start-up and wiring
+src/background.js    Version 2: the toolbar badge, and nothing else
 tests/logic.test.js  Node tests for src/logic.js
 ```
 
@@ -42,7 +44,7 @@ tests/logic.test.js  Node tests for src/logic.js
   - `version`: a number, starting at 1. Raise it whenever the shape of the stored data changes.
   - `later`: an object keyed by YouTube video id. Each entry holds `id`, `title`, `channel`, `seconds`, `viewsText`, `ageText` and `parkedAt` (a timestamp number from `Date.now()`).
   - `days`: an object keyed by local date `YYYY-MM-DD`. Each entry holds `{ seconds, count, videos }`, where `videos` is a table of video id to the seconds counted for it that day.
-- Counting rules (F4, F5):
+- Counting rules (F4, F5, F9):
   - Parking looks the video id up in today's `videos` table. If it is already there, the day's totals do not change. If not, add it and raise `seconds` and `count`.
   - "Same day" means the local date of `parkedAt` equals today's local date. A same-day Remove or Undo takes the id out of that day's `videos` table and lowers `seconds` and `count`. Neither ever goes below zero.
   - Opening a video from the Later tab follows the same rule as Remove (F9): on the day it was parked it comes off that day's totals, and on a later day `days` does not change.
@@ -57,7 +59,7 @@ tests/logic.test.js  Node tests for src/logic.js
 
 **YouTube page (Version 1)**
 - Checking selectors: before writing or changing anything in `src/selectors.js`, look at the live home page in this app's browser pane, where the user has signed in to YouTube. The user signs in; Claude never types passwords. Do not write selectors from memory. Confirm once in Brave too, because YouTube's layout can differ between browsers.
-- YouTube moves between pages without a full reload. One "check the page" function decides everything: whether this is the home page (the address path is `/`), whether our button exists, and which tiles are hidden. Run it at start-up, on YouTube's navigation event (its name lives in `selectors.js`), and from a `MutationObserver`. Never depend on the navigation event alone.
+- YouTube moves between pages without a full reload. One "check the page" function decides everything: whether this is the home page (the address path is `/`), whether our button exists, and which tiles are hidden. (From Version 2 it also handles a video page: see "Video page" below.) Run it at start-up, on YouTube's navigation event (its name lives in `selectors.js`), and from a `MutationObserver`. Never depend on the navigation event alone.
 - Batch the checks to a few per second at most, and only change a mark when its value differs. Our own changes trigger the observer, so anything else loops.
 - Start-up may run more than once. It first checks whether our button already exists.
 - Hiding (F3, F5): every check goes through every tile. If the tile's video is in the Later list, set `data-fomo-hidden` on it; if not, remove it. Never rely on a mark set earlier, because YouTube reuses tiles for different videos. Mark the outermost element of the tile so the grid closes the gap.
@@ -101,7 +103,7 @@ tests/logic.test.js  Node tests for src/logic.js
 - The toolbar icon still opens no pop-up.
 
 **YouTube Data API (Version 2 only)**
-- Confirm every detail below against Google's current documentation before building Version 2.
+- This section is for F6, which is not built. Confirm every detail below against Google's current documentation before building it.
 - Adding to a playlist is `playlistItems.insert`; listing the user's playlists is `playlists.list`. Both need Google sign-in (OAuth).
 - Sign in with `chrome.identity.launchWebAuthFlow`. Do not rely on `chrome.identity.getAuthToken`, which depends on a Brave setting.
 - Sign-in is tied to the extension's id, which changes if the project folder is moved or renamed. Fix the id in the manifest before building F6.
@@ -139,7 +141,7 @@ tests/logic.test.js  Node tests for src/logic.js
 
 ## How we work
 - Do not write code or change a document until the user says to. "Don't change anything yet" means answer only.
-- A go-ahead covers only the features the user names. Build them one at a time, in PRD order. After each one, run the logic tests, tell the user which "Done when" tests to try, then stop and wait.
+- A go-ahead covers only the features the user names. Build them one at a time, in PRD order unless the user names another order. After each one, run the logic tests, tell the user which "Done when" tests to try, then stop and wait.
 - If the PRD does not answer a question, ask. Do not guess.
 - If something is not technically possible, say so plainly and offer the nearest thing that is.
 - Explain in plain English. The user is building this for a course and should be able to follow every step.
